@@ -13,14 +13,30 @@
     <meta name="apple-mobile-web-app-title" content="MapRivo" />
     <link rel="manifest" href="/site.webmanifest" />
 
-    <!-- Netlify Identity Widget — catches invite tokens landing on the homepage -->
-    <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+    <!-- Netlify Identity: only loaded when someone arrives from a CMS invite /
+         password-reset email link, instead of slowing down every visitor.
+         After they set their password they are sent to the CMS at /admin/. -->
+    <script>
+      (function () {
+        if (!/(invite|recovery|confirmation|email_change)_token|access_token/.test(window.location.hash)) return;
+        var s = document.createElement('script');
+        s.src = 'https://identity.netlify.com/v1/netlify-identity-widget.js';
+        s.onload = function () {
+          window.netlifyIdentity.on('login', function () { document.location.href = '/admin/'; });
+        };
+        document.head.appendChild(s);
+      })();
+    </script>
+
+    <!-- Fonts: preconnect so Poppins starts downloading early -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
     <!-- Primary Meta Tags -->
     <title>MapRivo Survey Consult — Professional Land Surveying in Ghana</title>
     <meta
       name="description"
-      content="MapRivo Survey Consult delivers accurate, reliable land surveying and geomatics services across Ghana. Specialists in cadastral, topographic, construction, drone, mining, and boundary surveys. Mapping Today, Shaping Tomorrow."
+      content="MapRivo Survey Consult delivers accurate, reliable land surveying and geomatics services across Ghana. Offices in Accra (Adenta Amanfrom) and Tarkwa (Mile 1). Cadastral, topographic, construction, mine and drone surveys. Mapping Today, Shaping Tomorrow."
     />
     <meta
       name="keywords"
@@ -38,7 +54,7 @@
       content="Professional land surveying and geospatial solutions in Ghana. Cadastral, topographic, drone, and construction surveys delivered with precision."
     />
     <meta property="og:url" content="https://geoaxissurveyconsult.netlify.app" />
-    <meta property="og:image" content="https://geoaxissurveyconsult.netlify.app/brand_logo.jpg" />
+    <meta property="og:image" content="https://geoaxissurveyconsult.netlify.app/brand_logo.png" />
     <meta property="og:image:alt" content="MapRivo Survey Consult logo" />
     <meta property="og:locale" content="en_GH" />
 
@@ -49,13 +65,48 @@
       name="twitter:description"
       content="Professional land surveying and geospatial solutions in Ghana."
     />
-    <meta name="twitter:image" content="https://geoaxissurveyconsult.netlify.app/brand_logo.jpg" />
+    <meta name="twitter:image:alt" content="MapRivo Survey Consult logo" />
+    <meta name="twitter:image" content="https://geoaxissurveyconsult.netlify.app/brand_logo.png" />
 
     <!-- Canonical (prevents duplicate-content issues) -->
+    <!-- ⚠ When you move to your own domain, replace geoaxissurveyconsult.netlify.app
+         in this file, public/robots.txt and public/sitemap.xml -->
     <link rel="canonical" href="https://geoaxissurveyconsult.netlify.app/" />
+
+    <!-- Business details for Google (local search / Maps). One entry per office. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "ProfessionalService",
+            "@id": "https://geoaxissurveyconsult.netlify.app/#accra",
+            "name": "MapRivo Survey Consult — Accra",
+            "url": "https://geoaxissurveyconsult.netlify.app/",
+            "logo": "https://geoaxissurveyconsult.netlify.app/brand_logo.png",
+            "telephone": "+233539896049",
+            "email": "maprivosurveyconsult@gmail.com",
+            "address": { "@type": "PostalAddress", "streetAddress": "Adenta Amanfrom", "addressLocality": "Accra", "addressRegion": "Greater Accra", "addressCountry": "GH" },
+            "areaServed": "Ghana"
+          },
+          {
+            "@type": "ProfessionalService",
+            "@id": "https://geoaxissurveyconsult.netlify.app/#tarkwa",
+            "name": "MapRivo Survey Consult — Tarkwa",
+            "url": "https://geoaxissurveyconsult.netlify.app/",
+            "logo": "https://geoaxissurveyconsult.netlify.app/brand_logo.png",
+            "telephone": "+233539896049",
+            "email": "maprivosurveyconsult@gmail.com",
+            "address": { "@type": "PostalAddress", "streetAddress": "Mile 1", "addressLocality": "Tarkwa", "addressRegion": "Western", "addressCountry": "GH" },
+            "areaServed": "Ghana"
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
+
     <script type="module" src="/src/index.jsx"></script>
   </body>
 </html>

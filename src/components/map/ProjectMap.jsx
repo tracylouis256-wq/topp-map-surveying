@@ -2,71 +2,36 @@ import React, { useEffect, useState, useRef, useMemo } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import axios from 'axios';
+import { PLOTTED_PROJECTS } from '../../utils/projects';
 
-/* Fix for Leaflet marker icons in React */
-delete L.Icon.Default.prototype._getIconUrl;
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon-2x.png',
-  iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon.png',
-  shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png',
-});
-
-/* ------------------------------------------------------------------
-   Load CMS projects at build time
-   ------------------------------------------------------------------ */
-const projectModules = import.meta.glob('../../../content/projects/*.json', { eager: true });
-
-const normalizeCoordinates = (coords) => {
-  if (!coords) return null;
-  if (Array.isArray(coords) && coords.length === 2) return coords;
-  if (coords.lat != null && coords.lng != null) return [coords.lat, coords.lng];
-  return null;
+/* Marker colours by category (matches the legend). Markers are drawn with
+   CSS instead of images hot-linked from GitHub, so they can't break. */
+const CATEGORY_COLORS = {
+  cadastral: '#DC2626',
+  boundary: '#DC2626',
+  road: '#2563EB',
+  construction: '#2563EB',
+  topographic: '#16A34A',
+  mining: '#EA580C',
+  drone: '#9333EA',
+  engineering: '#CA8A04',
+  heritage: '#DB2777',
 };
 
-const loadCmsProjects = () => {
-  const list = Object.entries(projectModules).map(([path, mod]) => {
-    const raw = mod.default || mod;
-    const slug = raw.slug || path.split('/').pop().replace('.json', '');
-    return {
-      id: slug,
-      title: raw.title || '',
-      location: raw.location || '',
-      description: raw.description || '',
-      coordinates: normalizeCoordinates(raw.coordinates),
-      type: raw.category || 'general',
-      year: raw.year || '',
-      region: raw.region || '',
-      client: raw.client || '',
-      equipment: raw.equipment || '',
-    };
-  });
-  // Only projects with valid coordinates can be plotted
-  return list.filter((p) => p.coordinates);
-};
-
-/* Custom marker icons by project type */
-const getMarkerIcon = (type) => {
-  const iconSize = [25, 41];
-  const iconAnchor = [12, 41];
-
-  let color = 'red';
-  if (type === 'mining') color = 'orange';
-  if (type === 'road' || type === 'construction') color = 'blue';
-  if (type === 'cadastral') color = 'red';
-  if (type === 'topographic') color = 'green';
-  if (type === 'drone') color = 'purple';
-  if (type === 'engineering') color = 'yellow';
-  if (type === 'heritage') color = 'pink';
-
-  return new L.Icon({
-    iconUrl: `https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-${color}.png`,
-    shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png',
-    iconSize,
-    iconAnchor,
-    popupAnchor: [1, -34],
-    shadowSize: [41, 41],
-  });
+const iconCache = {};
+const getMarkerIcon = (category) => {
+  const key = String(category || '').toLowerCase();
+  const color = CATEGORY_COLORS[key] || '#0B2D6B';
+  if (!iconCache[color]) {
+    iconCache[color] = L.divIcon({
+      className: '',
+      html: `<span style="display:block;width:22px;height:22px;border-radius:50% 50% 50% 0;background:${color};transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)"></span>`,
+      iconSize: [22, 22],
+      iconAnchor: [11, 22],
+      popupAnchor: [0, -22],
+    });
+  }
+  return iconCache[color];
 };
 
 /* Fly-to helper */
@@ -81,49 +46,11 @@ const FlyToLocation = ({ coordinates, shouldFly }) => {
 };
 
 const ProjectMap = () => {
-  const [projects, setProjects] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const projects = PLOTTED_PROJECTS;
   const [selectedProject, setSelectedProject] = useState(null);
   const [selectedCoordinates, setSelectedCoordinates] = useState(null);
   const [shouldFly, setShouldFly] = useState(false);
-
   const mapSectionRef = useRef(null);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    const fetchProjects = async () => {
-      // 1. Try API first (if configured)
-      try {
-        const apiUrl = import.meta.env.VITE_API_URL;
-        if (apiUrl) {
-          const res = await axios.get(`${apiUrl}/api/projects`);
-          const apiData = res.data?.data;
-          if (Array.isArray(apiData) && apiData.length > 0) {
-            if (!cancelled) {
-              const normalized = apiData
-                .map((p) => ({ ...p, coordinates: normalizeCoordinates(p.coordinates) }))
-                .filter((p) => p.coordinates);
-              setProjects(normalized);
-              setLoading(false);
-            }
-            return;
-          }
-        }
-      } catch {
-        // Silent fallback to CMS content
-      }
-
-      // 2. Fall back to CMS JSON files
-      if (!cancelled) {
-        setProjects(loadCmsProjects());
-        setLoading(false);
-      }
-    };
-
-    fetchProjects();
-    return () => { cancelled = true; };
-  }, []);
 
   const handleProjectClick = (project) => {
     setSelectedProject(project);
@@ -143,14 +70,6 @@ const ProjectMap = () => {
     ],
     []
   );
-
-  if (loading) {
-    return (
-      <div className="h-[600px] w-full rounded-lg overflow-hidden shadow-lg bg-gray-100 flex items-center justify-center">
-        <div className="loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-12 w-12" />
-      </div>
-    );
-  }
 
   /* ---------------- COMING SOON STATE ---------------- */
   if (!projects || projects.length === 0) {
@@ -198,7 +117,7 @@ const ProjectMap = () => {
               <Marker
                 key={project.id}
                 position={project.coordinates}
-                icon={getMarkerIcon(project.type)}
+                icon={getMarkerIcon(project.category)}
                 eventHandlers={{
                   click: () => {
                     setSelectedProject(project);
@@ -213,7 +132,7 @@ const ProjectMap = () => {
                     <p className="text-sm mb-2">{project.description}</p>
                     <div className="flex flex-wrap gap-1 mt-2">
                       <span className="text-xs bg-primary/10 text-primary px-2 py-1 rounded-full">
-                        {project.type.charAt(0).toUpperCase() + project.type.slice(1)}
+                        {project.category}
                       </span>
                       {project.year && (
                         <span className="text-xs bg-gray-100 text-accent px-2 py-1 rounded-full">
@@ -242,6 +161,7 @@ const ProjectMap = () => {
               <LegendRow color="bg-orange-500" label="Mining" />
               <LegendRow color="bg-purple-500" label="Drone / Aerial" />
               <LegendRow color="bg-yellow-500" label="Engineering" />
+              <LegendRow color="bg-pink-500" label="Heritage" />
             </div>
           </div>
 
@@ -259,7 +179,7 @@ const ProjectMap = () => {
           <h3 className="text-xl font-bold">
             Plotted Projects ({projects.length})
           </h3>
-          <p className="text-sm text-primary">Click any project to view on map</p>
+          <p className="text-sm text-accent">Click any project to view it on the map</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 max-h-[600px] overflow-y-auto p-2">
@@ -272,6 +192,14 @@ const ProjectMap = () => {
                   : 'border-gray-100 hover:border-primary/50'
               }`}
               onClick={() => handleProjectClick(project)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  handleProjectClick(project);
+                }
+              }}
+              role="button"
+              tabIndex={0}
             >
               <div className="flex justify-between items-start">
                 <h4 className="font-semibold text-primary">{project.title}</h4>
@@ -285,7 +213,7 @@ const ProjectMap = () => {
               <p className="text-xs mt-2 text-gray-600 line-clamp-2">{project.description}</p>
               <div className="flex justify-between items-center mt-3">
                 <span className="text-xs bg-gray-100 text-accent px-2 py-1 rounded">
-                  {project.type.charAt(0).toUpperCase() + project.type.slice(1)}
+                  {project.category}
                 </span>
                 {project.year && <span className="text-xs text-accent">{project.year}</span>}
               </div>

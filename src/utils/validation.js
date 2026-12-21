@@ -3,36 +3,37 @@ export const validateEmail = (email) => {
   return re.test(email);
 };
 
+// Accepts Ghana numbers (024..., +233 24..., 233 24...) and, loosely,
+// international numbers for clients abroad. Spaces/dashes are ignored.
 export const validatePhone = (phone) => {
-  const re = /^(\+?233|0)[2-9]\d{8}$/;
-  return re.test(phone);
+  const cleaned = String(phone).replace(/[\s\-()]/g, '');
+  return /^(\+?233|0)[2-9]\d{8}$/.test(cleaned) || /^\+\d{8,15}$/.test(cleaned);
 };
 
 export const validateSurveyRequest = (values) => {
   const errors = {};
 
-  if (!values.fullName) {
-    errors.fullName = 'Full name is required';
+  if (!values.name?.trim()) {
+    errors.name = 'Please enter your name';
   }
 
-  if (!values.phoneNumber) {
-    errors.phoneNumber = 'Phone number is required';
-  } else if (!validatePhone(values.phoneNumber)) {
-    errors.phoneNumber = 'Please enter a valid Ghana phone number';
+  if (!values.phone?.trim()) {
+    errors.phone = 'Please enter a phone number we can reach you on';
+  } else if (!validatePhone(values.phone)) {
+    errors.phone = 'Please enter a valid phone number, e.g. 024 123 4567';
   }
 
-  if (!values.email) {
-    errors.email = 'Email is required';
-  } else if (!validateEmail(values.email)) {
+  // Email is optional, but must be valid if given
+  if (values.email?.trim() && !validateEmail(values.email.trim())) {
     errors.email = 'Please enter a valid email address';
   }
 
-  if (!values.projectLocation) {
-    errors.projectLocation = 'Project location is required';
+  if (!values.surveyType) {
+    errors.surveyType = 'Please choose the type of survey';
   }
 
-  if (!values.surveyType) {
-    errors.surveyType = 'Please select a survey type';
+  if (!values.location?.trim()) {
+    errors.location = 'Please tell us where the site is';
   }
 
   return errors;

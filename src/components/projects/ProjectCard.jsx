@@ -8,22 +8,34 @@ const ProjectCard = ({ project, index, onClick }) => {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay: index * 0.1 }}
-      className="card group cursor-pointer"
+      className="card group cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary"
       onClick={onClick}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onClick();
+        }
+      }}
+      role="button"
+      tabIndex={0}
+      aria-label={`View details: ${project.title}`}
     >
-      <div className="relative h-48 overflow-hidden">
-        <img
-          src={project.image}
-          alt={project.title}
-          className="w-full h-full object-cover group-hover:scale-110 transition duration-500"
-        />
+      <div className="relative h-48 overflow-hidden bg-gray-100">
+        {project.image && (
+          <img
+            src={project.image}
+            alt={project.title}
+            loading="lazy"
+            className="w-full h-full object-cover group-hover:scale-110 transition duration-500"
+          />
+        )}
         <div className="absolute top-4 right-4 bg-primary text-white px-3 py-1 rounded-full text-sm">
           {project.category}
         </div>
       </div>
       
       <div className="p-6">
-        <h3 className="text-xl font-semibold mb-2 group-hover:text-primary transition">
+        <h3 className="text-xl font-semibold mb-2 text-secondary group-hover:text-primary transition">
           {project.title}
         </h3>
         
@@ -32,18 +44,20 @@ const ProjectCard = ({ project, index, onClick }) => {
           <span className="text-sm">{project.location}</span>
         </div>
         
-        <div className="flex items-center text-accent mb-4">
-          <FaCalendar className="mr-2 text-sm" />
-          <span className="text-sm">{project.completionDate}</span>
-        </div>
+        {project.year && (
+          <div className="flex items-center text-accent mb-4">
+            <FaCalendar className="mr-2 text-sm" />
+            <span className="text-sm">{project.year}</span>
+          </div>
+        )}
         
         <p className="text-accent mb-4 line-clamp-2">
           {project.description}
         </p>
         
-        <button className="text-primary font-semibold hover:underline">
+        <span className="text-primary font-semibold group-hover:underline">
           View Details →
-        </button>
+        </span>
       </div>
     </motion.div>
   );

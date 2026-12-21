@@ -8,9 +8,19 @@ export default {
     extend: {
       colors: {
         // Brand colors — sourced from the MapRivo logo
-        primary:    '#16A34A',   // MapRivo emerald green
+        // primary DEFAULT is a slightly deeper green so white button text and
+        // green links on white pass WCAG AA contrast (4.5:1).
+        // primary-brand = exact logo green; primary-light = for use on navy.
+        primary: {
+          DEFAULT: '#15803D',
+          brand:   '#16A34A',
+          light:   '#22C55E',
+        },
         secondary:  '#0B2D6B',   // MapRivo navy
-        accent:     '#3B82F6',   // MapRivo sky blue
+        // accent is used for body/muted text across the site, so it must be a
+        // readable neutral (it was sky blue, which turned all copy blue).
+        accent:     '#4B5563',   // slate grey for muted text
+        sky:        '#3B82F6',   // MapRivo sky blue — highlights only
         background: '#FFFFFF',   // white
         light:      '#F7F8FA',   // soft off-white for section backgrounds
 

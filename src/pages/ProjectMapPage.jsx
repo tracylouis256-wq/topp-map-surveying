@@ -1,24 +1,13 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import { motion } from 'framer-motion';
 import ProjectMap from '../components/map/ProjectMap';
 
-/* Same loader logic as ProjectMap — tells us if there are any plotted
-   projects so the hero text can adapt honestly. */
-const projectModules = import.meta.glob('../../content/projects/*.json', { eager: true });
-
-const hasPlottedProjects = () => {
-  const list = Object.values(projectModules).map((mod) => mod.default || mod);
-  return list.some((p) => {
-    const c = p?.coordinates;
-    if (!c) return false;
-    if (Array.isArray(c) && c.length === 2) return true;
-    if (c.lat != null && c.lng != null) return true;
-    return false;
-  });
-};
+import { HAS_PLOTTED_PROJECTS } from '../utils/projects';
+import { usePageMeta } from '../hooks/usePageMeta';
 
 const ProjectMapPage = () => {
-  const showMap = useMemo(hasPlottedProjects, []);
+  usePageMeta('Project Map', 'Map of survey project locations completed by MapRivo Survey Consult across Ghana.');
+  const showMap = HAS_PLOTTED_PROJECTS;
 
   return (
     <div className="pt-20 pb-16">

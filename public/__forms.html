@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head><meta charset="utf-8" /><meta name="robots" content="noindex" /><title>Forms</title></head>
+  <body>
+    <!-- Static copy of the website's forms, used ONLY so Netlify can detect them
+         at deploy time. The React form posts to this file's URL (/__forms.html).
+         Field names must match src/components/request/SurveyRequestForm.jsx. -->
+    <form name="survey-request" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input type="hidden" name="form-name" value="survey-request" />
+      <input type="hidden" name="subject" />
+      <input type="text" name="name" />
+      <input type="tel" name="phone" />
+      <input type="email" name="email" />
+      <input type="text" name="surveyType" />
+      <input type="text" name="location" />
+      <input type="text" name="timeline" />
+      <textarea name="description"></textarea>
+      <input type="text" name="contactPreference" />
+      <p hidden><input name="bot-field" /></p>
+    </form>
+  </body>
+</html>

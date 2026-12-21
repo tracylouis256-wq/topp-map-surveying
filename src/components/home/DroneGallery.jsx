@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useInView } from 'react-intersection-observer';
 import { FaTimes, FaExpand } from 'react-icons/fa';
@@ -14,8 +14,39 @@ const DroneGallery = () => {
 
   const { title, subtitle, disclaimer, images = [] } = galleryData;
 
+  const step = useCallback(
+    (dir) => {
+      setSelectedImage((current) => {
+        if (!current) return current;
+        const i = images.findIndex((img) => img.url === current.url);
+        return images[(i + dir + images.length) % images.length];
+      });
+    },
+    [images]
+  );
+
+  // Keyboard: Esc closes, arrows move. Also lock page scroll while open.
+  useEffect(() => {
+    if (!selectedImage) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setSelectedImage(null);
+      if (e.key === 'ArrowRight') step(1);
+      if (e.key === 'ArrowLeft') step(-1);
+    };
+    document.addEventListener('keydown', onKey);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [selectedImage, step]);
+
   // Hide the whole section if there are no images — no awkward empty grid
   if (!images.length) return null;
+
+  // With 5, 8, 11… images the last row would have a gap: make the first one wide.
+  const widenFirst = images.length % 3 === 2;
 
   return (
     <section className="py-20 bg-gray-50" ref={ref}>
@@ -29,7 +60,7 @@ const DroneGallery = () => {
           <h2 className="section-title">{title}</h2>
           <p className="section-subtitle mb-4">{subtitle}</p>
           {disclaimer && (
-            <p className="text-sm text-gray-500 italic">{disclaimer}</p>
+            <p className="text-sm text-gray-600 italic">{disclaimer}</p>
           )}
         </motion.div>
 
@@ -40,8 +71,19 @@ const DroneGallery = () => {
               initial={{ opacity: 0, scale: 0.9 }}
               animate={inView ? { opacity: 1, scale: 1 } : {}}
               transition={{ duration: 0.5, delay: index * 0.1 }}
-              className="relative group cursor-pointer overflow-hidden rounded-lg shadow-lg"
+              className={`relative group cursor-pointer overflow-hidden rounded-lg shadow-lg ${
+                widenFirst && index === 0 ? 'lg:col-span-2' : ''
+              }`}
               onClick={() => setSelectedImage(image)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setSelectedImage(image);
+                }
+              }}
+              role="button"
+              tabIndex={0}
+              aria-label={`View ${image.title}`}
             >
               <img
                 src={image.url}
@@ -54,7 +96,7 @@ const DroneGallery = () => {
                   <FaExpand className="text-white text-2xl" />
                 </div>
               </div>
-              <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black via-black/50 to-transparent p-4 translate-y-full group-hover:translate-y-0 transition-transform duration-300">
+              <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black via-black/50 to-transparent p-4 md:translate-y-full md:group-hover:translate-y-0 transition-transform duration-300">
                 <h3 className="text-white font-bold text-lg">{image.title}</h3>
                 <p className="text-gray-200 text-sm line-clamp-2">{image.description}</p>
               </div>
@@ -70,9 +112,20 @@ const DroneGallery = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 p-4"
+            className="fixed inset-0 z-[120] flex items-center justify-center bg-black/95 p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-label={selectedImage.title}
             onClick={() => setSelectedImage(null)}
           >
+            <button
+              onClick={() => setSelectedImage(null)}
+              className="absolute top-4 right-4 z-10 text-white bg-white/10 hover:bg-white/25 p-3 rounded-full transition-colors"
+              aria-label="Close gallery"
+              autoFocus
+            >
+              <FaTimes size={24} />
+            </button>
             <motion.div
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
@@ -81,15 +134,6 @@ const DroneGallery = () => {
               className="relative max-w-6xl w-full max-h-[90vh]"
               onClick={(e) => e.stopPropagation()}
             >
-              <button
-                onClick={() => setSelectedImage(null)}
-                className="absolute -top-14 right-0 text-white/80 hover:text-primary transition-colors group"
-                aria-label="Close lightbox"
-              >
-                <div className="bg-black/50 backdrop-blur-sm p-3 rounded-full group-hover:bg-primary/20">
-                  <FaTimes size={28} />
-                </div>
-              </button>
 
               <div className="relative h-full flex flex-col">
                 <img
@@ -110,13 +154,8 @@ const DroneGallery = () => {
               {/* Prev */}
               <div className="absolute left-4 top-1/2 -translate-y-1/2">
                 <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    const currentIndex = images.findIndex((img) => img.url === selectedImage.url);
-                    const prevIndex = currentIndex > 0 ? currentIndex - 1 : images.length - 1;
-                    setSelectedImage(images[prevIndex]);
-                  }}
-                  className="bg-black/50 backdrop-blur-sm text-white p-3 rounded-full hover:bg-primary/50 transition-colors"
+                  onClick={(e) => { e.stopPropagation(); step(-1); }}
+                  className="bg-black/50 backdrop-blur-sm text-white p-3 rounded-full hover:bg-white/25 transition-colors"
                   aria-label="Previous image"
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -128,13 +167,8 @@ const DroneGallery = () => {
               {/* Next */}
               <div className="absolute right-4 top-1/2 -translate-y-1/2">
                 <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    const currentIndex = images.findIndex((img) => img.url === selectedImage.url);
-                    const nextIndex = currentIndex < images.length - 1 ? currentIndex + 1 : 0;
-                    setSelectedImage(images[nextIndex]);
-                  }}
-                  className="bg-black/50 backdrop-blur-sm text-white p-3 rounded-full hover:bg-primary/50 transition-colors"
+                  onClick={(e) => { e.stopPropagation(); step(1); }}
+                  className="bg-black/50 backdrop-blur-sm text-white p-3 rounded-full hover:bg-white/25 transition-colors"
                   aria-label="Next image"
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">

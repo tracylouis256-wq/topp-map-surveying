@@ -1,24 +1,17 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { FaMapMarkedAlt, FaRuler, FaPaperPlane, FaPhone, FaEnvelope } from 'react-icons/fa';
+import { FaMapMarkedAlt, FaRuler, FaPaperPlane, FaPhone, FaEnvelope, FaHardHat } from 'react-icons/fa';
 import { COMPANY_INFO, TEL_BASE, MAILTO_BASE } from '../../utils/constants';
 
 const Hero = () => {
-  const scrollToContent = () => {
-    window.scrollTo({
-      top: window.innerHeight,
-      behavior: 'smooth'
-    });
-  };
-
   const whatsappGreeting =
     `Hello ${COMPANY_INFO.name}, I'm interested in your surveying services.`;
   const whatsappLink =
     `https://wa.me/${COMPANY_INFO.whatsapp}?text=${encodeURIComponent(whatsappGreeting)}`;
 
   return (
-    <div className="relative h-screen min-h-[700px] flex items-center justify-center overflow-hidden pt-32 md:pt-36 lg:pt-40">
+    <div className="relative min-h-screen flex items-center overflow-hidden pt-28 pb-16 md:pt-32">
       {/* Background with Parallax Effect */}
       <div className="absolute inset-0 z-0">
         <div
@@ -47,7 +40,7 @@ const Hero = () => {
         >
           <h1 className="text-4xl sm:text-5xl md:text-7xl font-black mb-4 md:mb-6 leading-tight">
             <span className="block">Precision in Every</span>
-            <span className="block text-primary relative inline-block">
+            <span className="text-primary-light relative inline-block">
               Measurement
               <svg className="absolute -bottom-2 left-0 w-full" height="8" viewBox="0 0 200 8" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M1 4.5C40 8 160 8 199 4.5" stroke="currentColor" strokeWidth="3" strokeLinecap="round"/>
@@ -79,19 +72,19 @@ const Hero = () => {
           transition={{ duration: 0.8, delay: 0.25 }}
         >
           <div className="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-3 sm:px-4 py-2 rounded-full border border-white/20 flex-shrink-0">
-            <FaMapMarkedAlt className="text-primary text-sm sm:text-base" />
+            <FaMapMarkedAlt className="text-primary-light text-sm sm:text-base" />
             <span className="text-xs sm:text-sm font-medium whitespace-nowrap">Cadastral</span>
           </div>
           <div className="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-3 sm:px-4 py-2 rounded-full border border-white/20 flex-shrink-0">
-            <FaRuler className="text-primary text-sm sm:text-base" />
+            <FaRuler className="text-primary-light text-sm sm:text-base" />
             <span className="text-xs sm:text-sm font-medium whitespace-nowrap">Topographic</span>
           </div>
           <div className="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-3 sm:px-4 py-2 rounded-full border border-white/20 flex-shrink-0">
-            <span role="img" aria-label="construction" className="text-sm">🏗️</span>
+            <FaHardHat className="text-primary-light text-sm sm:text-base" />
             <span className="text-xs sm:text-sm font-medium whitespace-nowrap">Construction</span>
           </div>
           <div className="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-3 sm:px-4 py-2 rounded-full border border-white/20 flex-shrink-0">
-            <FaPaperPlane className="text-primary text-sm sm:text-base" />
+            <FaPaperPlane className="text-primary-light text-sm sm:text-base" />
             <span className="text-xs sm:text-sm font-medium whitespace-nowrap">Drone Surveys</span>
           </div>
         </motion.div>
@@ -105,22 +98,22 @@ const Hero = () => {
         >
           <Link
             to="/request-survey"
-            className="group relative px-6 sm:px-8 py-3 sm:py-4 bg-primary text-white font-semibold rounded-lg overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 text-sm sm:text-base"
+            className="group relative inline-flex justify-center px-6 sm:px-8 py-3 sm:py-4 bg-primary text-white font-semibold rounded-lg overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 text-sm sm:text-base"
           >
             <span className="relative z-10 flex items-center gap-2">
-              Get Free Quote
+              Get a Free Quote
               <svg className="w-4 h-4 sm:w-5 sm:h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
               </svg>
             </span>
-            <div className="absolute inset-0 bg-gradient-to-r from-primary to-primary/80 transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300" />
+            <div className="absolute inset-0 bg-green-800 transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300" />
           </Link>
 
           <a
             href={whatsappLink}
             target="_blank"
             rel="noopener noreferrer"
-            className="group relative px-6 sm:px-8 py-3 sm:py-4 bg-transparent border-2 border-white/30 text-white font-semibold rounded-lg overflow-hidden hover:border-white transition-all duration-300 backdrop-blur-sm text-sm sm:text-base"
+            className="group relative inline-flex justify-center px-6 sm:px-8 py-3 sm:py-4 bg-transparent border-2 border-white/30 text-white font-semibold rounded-lg overflow-hidden hover:border-white transition-all duration-300 backdrop-blur-sm text-sm sm:text-base"
           >
             <span className="relative z-10 flex items-center gap-2">
               <span>WhatsApp Us</span>
@@ -135,19 +128,19 @@ const Hero = () => {
 
         {/* Quick Contact */}
         <motion.div
-          className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-6 mt-8 sm:mt-12 text-xs sm:text-sm text-gray-300"
+          className="flex flex-col sm:flex-row items-start gap-3 sm:gap-6 mt-8 sm:mt-12 text-xs sm:text-sm text-gray-300"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.8, delay: 0.4 }}
         >
-          <div className="flex flex-wrap justify-center gap-3 sm:gap-6">
-            <a href={TEL_BASE} className="flex items-center gap-2 hover:text-primary transition-colors group">
+          <div className="flex flex-wrap gap-4 sm:gap-6">
+            <a href={TEL_BASE} className="flex items-center gap-2 hover:text-primary-light transition-colors group">
               <div className="p-1.5 sm:p-2 bg-white/10 rounded-full group-hover:bg-primary/20 transition-colors">
                 <FaPhone className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
               </div>
               <span className="whitespace-nowrap">{COMPANY_INFO.phone}</span>
             </a>
-            <a href={MAILTO_BASE} className="flex items-center gap-2 hover:text-primary transition-colors group">
+            <a href={MAILTO_BASE} className="flex items-center gap-2 hover:text-primary-light transition-colors group">
               <div className="p-1.5 sm:p-2 bg-white/10 rounded-full group-hover:bg-primary/20 transition-colors">
                 <FaEnvelope className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
               </div>

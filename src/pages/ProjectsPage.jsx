@@ -1,51 +1,19 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import ProjectCard from '../components/projects/ProjectCard';
 import ProjectFilter from '../components/projects/ProjectFilter';
 import ProjectModal from '../components/projects/ProjectModal';
 
-/* ------------------------------------------------------------------
-   Load all projects written by the CMS (Decap) at build time.
-   Each file in content/projects/ becomes one project object.
-   ------------------------------------------------------------------ */
-const projectModules = import.meta.glob('../../content/projects/*.json', { eager: true });
-
-const normalizeCoordinates = (coords) => {
-  if (!coords) return null;
-  if (Array.isArray(coords) && coords.length === 2) return coords;
-  if (coords.lat != null && coords.lng != null) return [coords.lat, coords.lng];
-  return null;
-};
-
-const loadProjects = () => {
-  const list = Object.entries(projectModules).map(([path, mod]) => {
-    const raw = mod.default || mod;
-    const slug = raw.slug || path.split('/').pop().replace('.json', '');
-    return {
-      id: slug,
-      slug,
-      title: raw.title || '',
-      location: raw.location || '',
-      description: raw.description || '',
-      image: raw.coverImage || raw.image || '',
-      gallery: Array.isArray(raw.gallery) ? raw.gallery : [],
-      category: raw.category || 'general',
-      year: raw.year || '',
-      completionDate: raw.year || '',
-      client: raw.client || '',
-      equipment: raw.equipment || '',
-      region: raw.region || '',
-      featured: !!raw.featured,
-      coordinates: normalizeCoordinates(raw.coordinates)
-    };
-  });
-  // Newest first
-  return list.sort((a, b) => (Number(b.year) || 0) - (Number(a.year) || 0));
-};
+import { PROJECTS } from '../utils/projects';
+import { usePageMeta } from '../hooks/usePageMeta';
 
 const ProjectsPage = () => {
-  const projects = useMemo(loadProjects, []);
+  usePageMeta(
+    'Projects',
+    'Survey projects completed by MapRivo Survey Consult across Ghana.'
+  );
+  const projects = PROJECTS;
   const [selectedFilter, setSelectedFilter] = useState('all');
   const [selectedProject, setSelectedProject] = useState(null);
 
@@ -98,14 +66,14 @@ const ProjectsPage = () => {
               clients grant permission to share their work, genuine project documentation will be
               published here.
             </p>
-            <p className="text-base text-gray-500 mb-10">
+            <p className="text-base text-accent mb-10">
               In the meantime, we welcome enquiries about surveying, geospatial or planning work
               relevant to your project.
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <Link
                 to="/request-survey"
-                className="px-8 py-4 bg-primary text-white font-semibold rounded-lg hover:bg-primary/90 transition"
+                className="px-8 py-4 bg-primary text-white font-semibold rounded-lg hover:bg-green-800 transition"
               >
                 Request a Survey
               </Link>

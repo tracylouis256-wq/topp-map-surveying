@@ -71,19 +71,40 @@ const ServicesOverview = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={inView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.6, delay: index * 0.1 }}
-              className="card p-6 hover:transform hover:-translate-y-2"
+              className="card p-6 flex flex-col hover:-translate-y-1"
             >
               <div className="mb-4">{service.icon}</div>
-              <h3 className="text-xl font-semibold mb-3">{service.title}</h3>
-              <p className="text-accent mb-4">{service.description}</p>
+              <h3 className="text-xl font-semibold mb-3 text-secondary">{service.title}</h3>
+              <p className="text-accent mb-4 flex-grow">{service.description}</p>
               <Link
                 to={service.link}
-                className="text-primary font-semibold hover:underline"
+                className="text-primary font-semibold hover:underline self-start"
               >
                 Learn More →
               </Link>
             </motion.div>
           ))}
+
+          {/* 6th tile fills the grid and gives undecided visitors a next step */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={inView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.6, delay: services.length * 0.1 }}
+            className="rounded-xl p-6 bg-secondary text-white flex flex-col justify-between shadow-lg"
+          >
+            <div>
+              <h3 className="text-xl font-semibold mb-3">Not sure which survey you need?</h3>
+              <p className="text-gray-300 mb-6">
+                Tell us about your land or project and we'll recommend the right survey — and give you a clear quotation.
+              </p>
+            </div>
+            <Link
+              to="/request-survey"
+              className="inline-block self-start bg-primary text-white px-5 py-2.5 rounded-lg font-semibold hover:bg-green-700 transition"
+            >
+              Ask for advice →
+            </Link>
+          </motion.div>
         </div>
       </div>
     </section>

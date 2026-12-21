@@ -1,33 +1,25 @@
 import React from 'react';
 
-const ProjectFilter = ({ selectedFilter, onFilterChange }) => {
-  const filters = [
-    { value: 'all', label: 'All Projects' },
-    { value: 'cadastral', label: 'Cadastral' },
-    { value: 'boundary', label: 'Boundary' },
-    { value: 'topographic', label: 'Topographic' },
-    { value: 'construction', label: 'Construction' },
-    { value: 'drone', label: 'Drone' },
-    { value: 'mining', label: 'Mining' }
-  ];
-
-  return (
-    <div className="flex flex-wrap gap-4 justify-center">
-      {filters.map((filter) => (
-        <button
-          key={filter.value}
-          onClick={() => onFilterChange(filter.value)}
-          className={`px-6 py-2 rounded-full font-medium transition ${
-            selectedFilter === filter.value
-              ? 'bg-primary text-white'
-              : 'bg-white text-secondary hover:bg-gray-100'
-          }`}
-        >
-          {filter.label}
-        </button>
-      ))}
-    </div>
-  );
-};
+/* Builds the filter buttons from the categories that actually exist in the
+   CMS content, so every button matches at least one project. */
+const ProjectFilter = ({ selectedFilter, onFilterChange, categories = ['all'] }) => (
+  <div className="flex flex-wrap gap-3 justify-center" role="group" aria-label="Filter projects by category">
+    {categories.map((value) => (
+      <button
+        key={value}
+        type="button"
+        onClick={() => onFilterChange(value)}
+        aria-pressed={selectedFilter === value}
+        className={`px-5 py-2 rounded-full font-medium transition border ${
+          selectedFilter === value
+            ? 'bg-primary text-white border-primary'
+            : 'bg-white text-secondary border-gray-200 hover:border-primary'
+        }`}
+      >
+        {value === 'all' ? 'All Projects' : value}
+      </button>
+    ))}
+  </div>
+);
 
 export default ProjectFilter;

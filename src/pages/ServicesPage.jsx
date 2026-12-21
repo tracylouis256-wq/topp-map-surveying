@@ -2,9 +2,14 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import ServiceDetail from '../components/services/ServiceDetail';
 import ServiceList from '../components/services/ServiceList';
-import { FaMap, FaRuler, FaHardHat, FaPaperPlane, FaDraftingCompass } from 'react-icons/fa';
+import { Link } from 'react-router-dom';
+import { usePageMeta } from '../hooks/usePageMeta';
 
 const ServicesPage = () => {
+  usePageMeta(
+    'Surveying Services',
+    'Cadastral and site plans, topographic and boundary surveys, construction and mine surveys, drone mapping and architectural drawings across Ghana.'
+  );
   const services = [
     {
       id: 'cadastral',
@@ -150,18 +155,18 @@ const ServicesPage = () => {
       ))}
 
       {/* CTA Section */}
-      <section className="py-16 bg-primary text-white">
+      <section className="py-16 bg-secondary text-white">
         <div className="container-custom text-center">
           <h2 className="text-3xl font-bold mb-4">Ready to Start Your Project?</h2>
-          <p className="text-xl mb-8 opacity-90">
+          <p className="text-xl mb-8 text-gray-300">
             Send us your project details and we'll respond with a scope and quotation.
           </p>
-          <a
-            href="/request-survey"
-            className="inline-block bg-white text-primary px-8 py-3 rounded-lg font-semibold hover:bg-gray-100 transition"
+          <Link
+            to="/request-survey"
+            className="inline-block bg-primary text-white px-8 py-3 rounded-lg font-semibold hover:bg-green-700 transition"
           >
-            Request a Survey Quote
-          </a>
+            Request a Free Quote
+          </Link>
         </div>
       </section>
     </div>

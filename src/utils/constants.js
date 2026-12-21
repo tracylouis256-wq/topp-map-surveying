@@ -1,10 +1,22 @@
+// Keep this list in the same wording as the Services page
 export const SURVEY_TYPES = [
-  'Cadastral Survey',
+  'Cadastral Survey / Site Plan',
   'Boundary Survey',
   'Topographic Survey',
-  'Construction Survey',
-  'Drone Survey',
-  'Mining Survey',
+  'Construction Setting Out',
+  'Mine Survey',
+  'UAV / Drone Mapping',
+  'Architectural Drawing & Planning',
+  'Not sure — please advise',
+];
+
+// One place for the service names shown in the footer and elsewhere
+export const SERVICE_LINKS = [
+  { label: 'Cadastral & Site Plans', id: 'cadastral' },
+  { label: 'Topographic & Boundary Surveys', id: 'topographic' },
+  { label: 'Construction & Mine Surveys', id: 'construction' },
+  { label: 'UAV / Drone Mapping', id: 'drone' },
+  { label: 'Architectural Drawing & Planning', id: 'architectural' },
 ];
 
 export const REQUEST_STATUS = {
@@ -17,11 +29,18 @@ export const REQUEST_STATUS = {
 export const COMPANY_INFO = {
   name: 'MapRivo Survey Consult',
   tagline: 'Mapping Today, Shaping Tomorrow.',
-  address: 'Accra, Ghana',
+  address: 'Adenta Amanfrom, Accra · Mile 1, Tarkwa',
+  // Office locations — shown in the footer, quote page and Google listing data
+  offices: [
+    { name: 'Accra Office', area: 'Adenta Amanfrom', city: 'Accra', region: 'Greater Accra' },
+    { name: 'Tarkwa Office', area: 'Mile 1', city: 'Tarkwa', region: 'Western' },
+  ],
   phone: '+233 53 989 6049',
   phoneRaw: '233539896049',
-  email: 'maprivo.surveyconsult@gmail.com',
+  email: 'maprivosurveyconsult@gmail.com',
   whatsapp: '233539896049',
+  // Used everywhere a response time is promised — change it here only
+  responseTime: 'within 2–4 hours during business hours',
 };
 
 // Base URLs — build links from these so you never hardcode again
@@ -42,8 +61,8 @@ export const SOCIAL_ORDER = [
 
 // Brand colors aligned with the MapRivo logo
 export const COLORS = {
-  primary:    '#0B2D6B',   // MapRivo navy
-  secondary:  '#16A34A',   // emerald green
+  primary:    '#16A34A',   // emerald green (matches Tailwind `primary-brand`)
+  secondary:  '#0B2D6B',   // MapRivo navy
   accent:     '#3B82F6',   // sky blue
   background: '#FFFFFF',
   light:      '#F7F8FA',

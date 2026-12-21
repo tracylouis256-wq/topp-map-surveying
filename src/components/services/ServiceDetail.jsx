@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { useInView } from 'react-intersection-observer';
+import { Link } from 'react-router-dom';
 
 const ServiceDetail = ({ service, index }) => {
   const [ref, inView] = useInView({
@@ -17,9 +18,7 @@ const ServiceDetail = ({ service, index }) => {
       className={`py-20 ${isEven ? 'bg-white' : 'bg-gray-50'}`}
     >
       <div className="container-custom">
-        <div className={`grid grid-cols-1 lg:grid-cols-2 gap-12 items-center ${
-          isEven ? '' : 'lg:flex-row-reverse'
-        }`}>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           {/* Image */}
           <motion.div
             initial={{ opacity: 0, x: isEven ? -30 : 30 }}
@@ -29,8 +28,9 @@ const ServiceDetail = ({ service, index }) => {
           >
             <img
               src={service.image}
-              alt={service.title}
-              className="rounded-lg shadow-xl w-full h-96 object-cover"
+              alt={service.imageAlt || service.title}
+              loading="lazy"
+              className="rounded-lg shadow-xl w-full h-72 md:h-96 object-cover"
             />
           </motion.div>
 
@@ -41,15 +41,15 @@ const ServiceDetail = ({ service, index }) => {
             transition={{ duration: 0.6 }}
             className={`order-1 ${isEven ? 'lg:order-2' : 'lg:order-1'}`}
           >
-            <h2 className="text-3xl font-bold mb-6">{service.title}</h2>
+            <h2 className="text-3xl font-bold mb-6 text-secondary">{service.title}</h2>
             <p className="text-lg text-accent mb-8">{service.description}</p>
 
             <div className="mb-8">
               <h3 className="text-xl font-semibold mb-4">Applications</h3>
               <ul className="space-y-2">
                 {service.applications.map((app, i) => (
-                  <li key={i} className="flex items-center text-accent">
-                    <span className="w-2 h-2 bg-primary rounded-full mr-3"></span>
+                  <li key={i} className="flex items-start text-accent">
+                    <span className="w-2 h-2 bg-primary rounded-full mr-3 mt-2 flex-shrink-0"></span>
                     {app}
                   </li>
                 ))}
@@ -60,13 +60,19 @@ const ServiceDetail = ({ service, index }) => {
               <h3 className="text-xl font-semibold mb-4">Benefits</h3>
               <ul className="space-y-2">
                 {service.benefits.map((benefit, i) => (
-                  <li key={i} className="flex items-center text-accent">
-                    <span className="w-2 h-2 bg-primary rounded-full mr-3"></span>
+                  <li key={i} className="flex items-start text-accent">
+                    <span className="w-2 h-2 bg-primary rounded-full mr-3 mt-2 flex-shrink-0"></span>
                     {benefit}
                   </li>
                 ))}
               </ul>
             </div>
+            <Link
+              to="/request-survey"
+              className="inline-block mt-8 bg-primary text-white px-6 py-3 rounded-lg font-semibold hover:bg-green-800 transition"
+            >
+              Get a quote for this service
+            </Link>
           </motion.div>
         </div>
       </div>

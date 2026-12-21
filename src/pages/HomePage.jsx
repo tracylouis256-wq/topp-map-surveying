@@ -7,8 +7,10 @@ import TechnologyShowcase from '../components/home/TechnologyShowcase';
 import SurveyProcess from '../components/home/SurveyProcess';
 import Statistics from '../components/home/Statistics';
 import DroneGallery from '../components/home/DroneGallery';
+import { usePageMeta } from '../hooks/usePageMeta';
 
 const HomePage = () => {
+  usePageMeta(null, 'MapRivo Survey Consult delivers accurate land surveying and geomatics services across Ghana: cadastral, topographic, construction, mine and drone surveys.');
   return (
     <>
       <Hero />
